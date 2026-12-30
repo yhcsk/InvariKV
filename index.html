@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InvariKV</title>
+<meta name="description" content="InvariKV: a fast, bit-reproducible inference system for long reasoning chains. One question, one seed, one answer, at any load.">
+<!-- Paper and code links: LINKS in the script at the bottom. -->
+<style>
+:root{color-scheme:light;--ink:#1b1f27;--mut:#5b6472;--line:#e2e6ed;--panel:#f5f7fa;--ours:#009a7b;--fast:#2b57c0;--repro:#7fa6ee;--q:#6a45c7;--good:#007a61;--bad:#b8321c}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.65 "IBM Plex Sans","Helvetica Neue","Segoe UI",Arial,sans-serif}
+main{max-width:1064px;margin:0 auto;padding:0 20px}
+.col{max-width:720px;margin-left:auto;margin-right:auto}
+header{text-align:center;padding:46px 0 0}
+h1{font-size:clamp(28px,4.4vw,42px);line-height:1.2;margin:0 auto 18px;max-width:900px;letter-spacing:-.01em;text-wrap:balance}
+.authors{font-size:18px;margin:0 auto;max-width:820px;text-wrap:balance}.authors span{white-space:nowrap}
+.affil{font-size:15px;color:var(--mut);margin:8px auto 0;max-width:860px;text-wrap:balance}.affil span{display:inline-block;margin:0 7px}
+sup{font-size:.68em;line-height:0}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:22px 0 0}
+.btn{display:inline-flex;align-items:center;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:9px 18px;border-radius:6px}
+.btn:hover{background:#343b48}
+.btn.off{background:#e9ecf2;color:var(--mut);cursor:default}
+.btn:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #8fb2f5;outline-offset:2px}
+section{margin-top:64px}
+h2{font-size:25px;line-height:1.3;margin:0 0 12px}
+h3{font-size:18px;line-height:1.35;margin:0 0 8px}
+#video{margin-top:40px}
+#abstract h2{text-align:center;font-size:19px}
+p{margin:0 0 14px}
+figure{margin:0}
+figure img,video{display:block;width:100%;height:auto}
+video{border:1px solid var(--line);border-radius:10px;background:#f4f6fb;aspect-ratio:16/9}
+figcaption,.note{font-size:14.5px;line-height:1.55;color:var(--mut);margin-top:14px}
+.sound{display:flex;justify-content:center;margin-top:16px}
+.sound button{display:inline-flex;align-items:center;gap:9px;background:var(--good);border-color:var(--good);color:#fff;font-size:15px;padding:11px 20px}.sound button:hover{background:#00654f}
+.sound button.on{background:#fff;border-color:#cfd5df;color:var(--ink)}.sound button.on:hover{background:var(--panel)}
+.sound svg{width:19px;height:19px;flex:none}
+.chap{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;justify-content:center}
+.chap button{font-weight:500;font-size:14px;padding:8px 12px}.chap button b{font-weight:600;color:var(--mut);margin-right:6px;font-variant-numeric:tabular-nums}
+.chap button.on{border-color:var(--ours);background:#e9f7f3}
+.why{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}
+.why article{border:1px solid var(--line);border-radius:10px;padding:20px 20px 18px;display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:0;align-content:start}
+.why h3{display:flex;align-items:center;gap:10px}.why svg{width:30px;height:30px;flex:none}
+.why p{font-size:15.5px;line-height:1.55}
+.why .fact{padding-top:12px;border-top:1px solid var(--line)}.why .fact b{color:var(--bad)}
+.why .fix{background:#e9f7f3;border-radius:8px;padding:10px 13px;margin:0}.why .fix b{color:var(--good)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.4}
+th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mut);font-size:14px;border-bottom-color:#c4cad5}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.g td{font-size:14px;font-weight:600;color:var(--mut);background:var(--panel);padding-top:7px;padding-bottom:7px}
+tr.ours td{background:#e9f7f3}tr.ours td:first-child{box-shadow:inset 4px 0 0 var(--ours)}
+tr td:first-child,tr th:first-child{padding-left:12px}
+tr td.sub{padding-left:28px}
+.good{color:var(--good);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,430px) 1fr;gap:34px;align-items:center;margin:6px 0 26px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14.5px;margin:20px 0 6px}
+.legend i{display:inline-block;width:18px;height:11px;border-radius:3px;margin-right:8px}
+#grid svg{display:block;width:100%;min-width:700px;height:auto}
+#grid text{font-family:inherit;fill:var(--mut)}
+.grp{display:grid;grid-template-columns:176px 1fr;gap:0 14px;padding:13px 0;border-top:1px solid var(--line);align-items:center}
+.grp .name{font-size:15px;font-weight:600;line-height:1.35}.grp .name span{display:block;font-weight:400;color:var(--mut);font-size:13.5px}
+.bar{display:grid;grid-template-columns:1fr 208px;gap:12px;align-items:center;height:23px;border-radius:4px}
+.bar:hover,.bar:focus{background:var(--panel);outline:none}
+.bar b{display:block;height:15px;border-radius:0 4px 4px 0;min-width:3px}
+.bar span{font-size:14px;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar span strong{color:var(--ink)}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;font-size:13.5px;line-height:1.45;padding:7px 11px;border-radius:6px;opacity:0;transition:opacity .1s;max-width:300px;z-index:9}
+ul{margin:0 0 14px;padding-left:20px}li{margin:0 0 8px}
+details{margin-top:14px;font-size:15px}summary{cursor:pointer;color:var(--mut)}
+details table{margin-top:10px}
+.bib{display:flex;justify-content:space-between;align-items:center}
+button{font:600 14px/1 inherit;font-family:inherit;border:1px solid #cfd5df;background:#fff;color:var(--ink);border-radius:6px;padding:9px 14px;cursor:pointer}
+button:hover{background:var(--panel)}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px 18px;overflow-x:auto;font:14px/1.6 Consolas,Menlo,"Courier New",monospace;margin:8px 0 0}
+footer{margin-top:64px;border-top:1px solid var(--line);padding:22px 0 40px;text-align:center;color:var(--mut);font-size:14.5px}
+@media (max-width:900px){.why{grid-template-columns:1fr}.why article{display:block;grid-row:auto}.two{grid-template-columns:1fr;gap:18px}.two figure{max-width:430px;margin:0 auto;width:100%}}
+@media (max-width:640px){body{font-size:16px}.ex th:nth-child(2),.ex td:nth-child(2){display:none}.ex td[data-d]::after{content:attr(data-d);display:block;font-weight:400;font-size:13.5px;color:var(--mut)}.ex td.n,#quality th.n,.ex th.n{white-space:normal}figure img.fig{width:900px;max-width:none}.grp{grid-template-columns:1fr;gap:6px}.bar{grid-template-columns:1fr 176px}section{margin-top:48px}.bar span{font-size:12.5px}.chap{justify-content:flex-start}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>InvariKV: A Fast, Bit-Reproducible Inference System for Long Reasoning Chains</h1>
+  <p class="authors"><span>Shankai Chen<sup>1,2</sup>,</span> <span>Jun Ouyang<sup>1,5</sup>,</span> <span>Zixiao Jin<sup>1</sup>,</span> <span>Xin Dong<sup>1,5</sup>,</span> <span>Siyu Zhu<sup>1</sup>,</span> <span>Haisheng Fu<sup>3</sup>,</span> <span>Jiachun Liao<sup>1</sup>,</span> <span>Yang He<sup>4</sup>,</span> <span>Jie Liang<sup>1,*</sup></span></p>
+  <p class="affil"><span><sup>1</sup>Eastern Institute of Technology, China</span> <span><sup>2</sup>University of Pennsylvania</span> <span><sup>3</sup>University of British Columbia</span> <span><sup>4</sup>Institute of High Performance Computing, Singapore</span> <span><sup>5</sup>University of Science and Technology of China</span> <span><sup>*</sup>Corresponding author</span></p>
+  <div class="btns" id="links"></div>
+</header>
+
+<section id="video">
+  <figure>
+    <video src="static/InvariKV_step_by_step.mp4" poster="static/video_poster.jpg" controls muted loop playsinline preload="metadata" aria-label="Animated film: one question is served twice and gets different answers, the three reasons, and how InvariKV avoids each. Narrated in English, with captions."></video>
+    <div class="sound"><button type="button" id="sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.2a8 8 0 0 1 0 11.6"/></svg><span>Play with sound (3:15)</span></button></div>
+    <div class="chap" id="chap"></div>
+    <figcaption class="col">One geometry question from AIME 2025, one model, one seed. In vLLM’s fastest mode the answer depends on who else is being served. The film shows the three reasons and what InvariKV does instead. All texts, token counts, answers and speeds are from real runs; small numbers marked “example” or “illustration” only explain a mechanism. The voice is synthetic.</figcaption>
+  </figure>
+</section>
+
+<section id="abstract" class="col">
+  <h2>Abstract</h2>
+  <p>Serving engines now offer reproducible inference: a request and seed give the same output at any load. It matters most on long reasoning chains, where load alone moves a 4B model’s AIME score in vLLM between 38 and 47 of 60, but it costs speed: there vLLM’s and SGLang’s reproducible modes hold only if concurrency is capped to avoid preemption, and are then 8–10× slower than vLLM’s fastest mode. Compressed KV caches, speculative decoding and dynamic scheduling would win the speed back, but together make outputs depend on the schedule: even with batch-invariant numerics, all 45 AIME chains that evict diverge when the tokens per step change. With reproducibility as the design constraint, <strong>InvariKV</strong> co-designs a 4-bit evicting cache, a multi-position kernel and scheduling for <em>schedule invariance</em>: the cache state depends only on committed tokens. We prove this makes speculation exact and give five sufficient rules, all needed in ablation; the three for the cache cost 3% of throughput. At a preset slot count, outputs are bit-identical across loads, step sizes and preemption in every test, on six models and up to 64k tokens. At 4B, InvariKV is 1.59–1.68× faster than our engine with an FP8 cache, which is also reproducible. On long chains under memory pressure, it even beats vLLM’s fastest, non-reproducible mode by 1.08–1.32×. Seed-averaged accuracy stays within 1.1 points of a full cache.</p>
+</section>
+
+<section id="why">
+  <div class="col">
+    <h2>Why the same question gets different answers</h2>
+    <p>A server answers many requests together, step by step. The plan of who runs when is the schedule. It decides three things about a request, and each of them can change the answer.</p>
+  </div>
+  <div class="why">
+    <article>
+      <h3><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="currentColor"><circle cx="16" cy="10" r="4.6"/><path d="M7.6 25c0-5 3.7-8 8.4-8s8.4 3 8.4 8z"/><circle cx="6.6" cy="12.6" r="3.2"/><path d="M.8 23.5c0-4 2.4-6.3 5.6-6.3 1 0 1.9.2 2.6.6-1.7 1.5-2.7 3.5-2.9 5.7z"/><circle cx="25.4" cy="12.6" r="3.2"/><path d="M31.2 23.5c0-4-2.4-6.3-5.6-6.3-1 0-1.9.2-2.6.6 1.7 1.5 2.7 3.5 2.9 5.7z"/></g></svg>Who shares the batch</h3>
+      <p>A GPU rounds after every addition, and the order of the additions depends on the shape of the batch. The last digit changes. In a long answer, one word soon changes with it, and everything after it.</p>
+      <p class="fact"><b>0 of 26</b> long answers stay the same in the fastest modes of vLLM and SGLang.</p>
+      <p class="fix"><b>InvariKV</b> runs every step at one fixed shape and pads the empty slots.</p>
+    </article>
+    <article>
+      <h3><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12.5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M12.5 11v10M19.5 11v10" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>Being paused</h3>
+      <p>Reproducible modes fix the rounding. But long answers fill the memory: a request is paused, its cache is thrown away and rebuilt later, and the rebuilt copy can differ in the last bits.</p>
+      <p class="fact"><b>23 of 26</b> stay the same in vLLM’s reproducible mode and <b>6 of 26</b> in SGLang’s. All 26 do only when so few requests run that all of them fit.</p>
+      <p class="fix"><b>InvariKV</b> moves the cache to CPU memory and back, bit for bit.</p>
+    </article>
+    <article>
+      <h3><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 23c1.2-6 6.8-6 8 0M11 23c1.8-13 16.2-13 18 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><g fill="currentColor"><circle cx="3" cy="23.5" r="2.5"/><circle cx="11" cy="23.5" r="2.5"/><circle cx="29" cy="23.5" r="2.5"/></g></svg>Tokens per step</h3>
+      <p>A compressed cache throws away the parts used least, and a fast engine writes several tokens per step. If the clean-up follows the steps, two schedules clean up at different words and keep different parts.</p>
+      <p class="fact">With another step size, <b>0 of 45</b> answers that throw parts away stay the same in our own engine without its rules, and <b>10 of 16</b> answers in keys_values, a public library.</p>
+      <p class="fix"><b>InvariKV</b> ties the clean-up to fixed positions in the text and counts only final tokens.</p>
+    </article>
+  </div>
+  <div class="col" style="margin-top:34px">
+    <h3>The film’s question in every system</h3>
+    <div class="scroll"><table class="ex">
+      <thead><tr><th>System</th><th>What differs between two runs</th><th class="n">The runs agree for</th><th class="n">Answers (right: 336)</th></tr></thead>
+      <tbody>
+        <tr><td data-d="25 or 59 other requests">SGLang, n-gram drafts</td><td>25 or 59 other requests</td><td class="n">139 tokens</td><td class="n"><span class="bad">none</span> / 336</td></tr>
+        <tr><td data-d="25 or 59 other requests">vLLM, fastest mode</td><td>25 or 59 other requests</td><td class="n">155 tokens</td><td class="n"><span class="bad">none</span> / 336</td></tr>
+        <tr><td data-d="25 or 59 other requests">SGLang, reproducible mode</td><td>25 or 59 other requests</td><td class="n">3,814 tokens</td><td class="n">336 / <span class="bad">none</span></td></tr>
+        <tr><td data-d="25 or 59 other requests">vLLM, reproducible mode</td><td>25 or 59 other requests</td><td class="n">16,747 tokens</td><td class="n">336 / 336</td></tr>
+        <tr><td data-d="up to 4 tokens per step, or 1">InvariKV without its eviction rules</td><td>up to 4 tokens per step, or 1</td><td class="n">17,665 tokens</td><td class="n">336 / 336</td></tr>
+        <tr class="ours"><td data-d="all of the above and 13 server loads"><strong>InvariKV</strong></td><td>all of the above and 13 server loads</td><td class="n good">all 50,363 tokens</td><td class="n good">336 in all 17 runs</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Qwen3-VL-4B-Thinking, seed 0. “None”: the run reached the limit of 65,536 tokens without an answer. SGLang with n-gram drafts is compared under greedy decoding.</p>
+  </div>
+</section>
+
+<section id="overview">
+  <div class="col"><h2>How InvariKV works</h2></div>
+  <figure>
+    <div class="scroll"><img class="fig" src="static/invarikv_overview.svg" alt="Overview of InvariKV. Panel a: drafts are accepted or corrected, rejected drafts do not vote, a step stops at position 1,280 and resumes at 1,281, and serial and speculative decoding use the same random number at every position. Panel b: votes every 32 positions, page means every 64, packing every 128 and a refresh every 256. Panel c: one read of the cache serves four positions, evicted units are skipped." width="1064" height="733"></div>
+    <figcaption class="col"><strong>Overview.</strong> (a) Only committed tokens vote, steps are cut at boundaries, the shape is fixed and padded, and random numbers are keyed by position, so every schedule commits the same tokens. (b) The cache changes only at fixed positions. (c) One kernel verifies four positions per read of a 4-bit evicting cache and skips evicted units (dashed). The three rules for the cache are new. Padding to a fixed shape is known from CoRun and BlockLock, and random numbers keyed by position from earlier work.</figcaption>
+  </figure>
+</section>
+
+<section id="reproducibility">
+  <div class="col"><h2>Reproducibility</h2></div>
+  <div class="two">
+    <figure><img src="static/speed_vs_reproducibility.svg" alt="Scatter plot of throughput against the share of long chains with identical outputs. InvariKV is at the top right, fast and at 100%. The fastest modes of vLLM and SGLang are at 0%, SGLang’s reproducible mode at 23%, vLLM’s at 88%, and both reach 100% only with a limit on running requests, at about 75 tokens per second." width="430" height="358"></figure>
+    <div>
+      <p>We serve the same long math problems twice with the same seeds and change only the conditions around them.</p>
+      <p>The fastest modes of vLLM and SGLang change every long answer. Their reproducible modes keep all of them only if few requests run at a time, and are then 8–10× slower than vLLM’s fastest mode.</p>
+      <p>InvariKV gives the same output in every test: <strong>4,747 comparisons, 3,550 of them on chains that evict</strong>, on six models and up to 64k tokens.</p>
+    </div>
+  </div>
+  <figure>
+    <div class="scroll" id="grid"></div>
+    <div class="legend"><span><i style="background:var(--fast)"></i>right, changes with the load</span><span><i style="background:#fff;box-shadow:inset 0 0 0 1.5px var(--fast)"></i>wrong, changes with the load</span><span><i style="background:#c3d1f4"></i>right at every load</span><span><i style="background:#dfe4ec"></i>wrong at every load</span><span><i style="background:var(--ours)"></i>right in InvariKV</span></div>
+    <figcaption><strong>60 AIME questions at 13 server loads.</strong> Every square is one question at one load, from one request every two minutes to all 60 at once. In vLLM’s fastest mode 26 questions change between right and wrong, and the score moves between 38 and 47. In InvariKV every output is the same, token for token. Qwen3-VL-4B-Thinking, seed 0.</figcaption>
+  </figure>
+  <div class="scroll" style="margin-top:34px"><table style="min-width:720px">
+    <thead><tr><th>System</th><th>What changes</th><th class="n">Identical chains</th><th class="n">Answers flipped</th><th class="n">Tokens/s, long chains</th></tr></thead>
+    <tbody>
+      <tr class="g"><td colspan="5">Production engines, fastest configuration</td></tr>
+      <tr><td>vLLM, FP8 cache and n-gram drafts</td><td>workload: 26 requests or 60</td><td class="n bad">0 / 26</td><td class="n bad">4 / 26</td><td class="n">603.4</td></tr>
+      <tr><td></td><td>13 server loads</td><td class="n bad">0 / 60</td><td class="n bad">26 / 60</td><td class="n"></td></tr>
+      <tr><td class="sub">three more models</td><td>workload</td><td class="n bad">0 / 62</td><td class="n bad">11 / 62</td><td class="n"></td></tr>
+      <tr><td>SGLang, n-gram drafts</td><td>workload</td><td class="n bad">0 / 26</td><td class="n bad">6 / 26</td><td class="n">218.7</td></tr>
+      <tr class="g"><td colspan="5">Production engines, reproducible modes</td></tr>
+      <tr><td>vLLM batch-invariant, int4 cache and n-gram drafts</td><td>workload</td><td class="n bad">23 / 26</td><td class="n">0 / 26</td><td class="n">152.2</td></tr>
+      <tr><td class="sub">at most 11 requests at a time</td><td>workload</td><td class="n good">26 / 26</td><td class="n">0 / 26</td><td class="n bad">78.5</td></tr>
+      <tr><td>SGLang deterministic, bf16 cache</td><td>workload</td><td class="n bad">6 / 26</td><td class="n bad">5 / 26</td><td class="n">117.7</td></tr>
+      <tr><td class="sub">at most 3 requests at a time</td><td>workload</td><td class="n good">26 / 26</td><td class="n">0 / 26</td><td class="n bad">73.9</td></tr>
+      <tr class="g"><td colspan="5">Compression methods, authors’ code</td></tr>
+      <tr><td>LongFlow</td><td>other requests in the batch</td><td class="n bad">0 / 26</td><td class="n bad">2 / 26</td><td class="n bad">53</td></tr>
+      <tr><td>G-KV</td><td>other requests in the batch</td><td class="n bad">10 / 26</td><td class="n bad">2 / 26</td><td class="n bad">28</td></tr>
+      <tr><td>R-KV</td><td>rerun, one request at a time</td><td class="n good">12 / 12</td><td class="n">0 / 12</td><td class="n bad">17–18</td></tr>
+      <tr><td>KIVI-2</td><td>rerun, one request at a time</td><td class="n good">6 / 6</td><td class="n">0 / 6</td><td class="n bad">11</td></tr>
+      <tr class="g"><td colspan="5">Eviction with speculative decoding</td></tr>
+      <tr><td>keys_values, Qwen3-8B</td><td>speculation on or off</td><td class="n bad">10 / 16</td><td class="n">0 / 16</td><td class="n bad">10–14</td></tr>
+      <tr><td>InvariKV without its eviction rules</td><td>tokens per step and request order</td><td class="n bad">15 / 60</td><td class="n bad">3 / 60</td><td class="n"></td></tr>
+      <tr class="ours"><td><strong>InvariKV</strong></td><td>tokens per step and request order</td><td class="n good">60 / 60</td><td class="n good">0 / 60</td><td class="n good">658.6</td></tr>
+      <tr class="ours"><td></td><td>workload</td><td class="n good">26 / 26</td><td class="n good">0 / 26</td><td class="n"></td></tr>
+      <tr class="ours"><td></td><td>13 server loads</td><td class="n good">60 / 60</td><td class="n good">0 / 60</td><td class="n"></td></tr>
+      <tr class="ours"><td class="sub">three more models</td><td>workload</td><td class="n good">62 / 62</td><td class="n good">0 / 62</td><td class="n"></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Qwen3-VL-4B-Thinking unless noted; the three more models are Qwen3-VL-8B, Ministral-3-14B and R1-Distill-Llama-8B. An answer flips when it is right in one run and wrong or unfinished in the other. Speed is measured at equal memory. Compression methods run at the batch size their authors’ code allows: six requests for LongFlow and G-KV, where InvariKV gives 461–489 tokens per second, and one for R-KV, KIVI-2 and keys_values. SGLang with n-gram drafts is compared under greedy decoding with an FP8 cache and timed with the faster bf16 cache.</p>
+</section>
+
+<section id="speed" class="col">
+  <h2>Speed</h2>
+  <p>On long chains that fill the memory, InvariKV is 1.08–1.32× as fast as vLLM’s fastest, non-reproducible mode and 8.4–11.0× as fast as its reproducible one.</p>
+  <div class="legend"><span><i style="background:var(--ours)"></i>InvariKV</span><span><i style="background:var(--fast)"></i>vLLM, fastest mode</span><span><i style="background:var(--repro)"></i>vLLM, reproducible mode</span></div>
+  <div id="chart"></div>
+  <p class="note">Output tokens per second, end to end, on one A100-40GB at equal peak memory and with the same draft rule in both systems (vLLM 0.32.0). × is InvariKV’s speed over that system. vLLM’s reproducible mode runs only as many requests at a time as fit in memory at full length (11 for Qwen3-VL-4B, 7 for Qwen3-VL-8B, 3 for Ministral-3-14B, 12 for Qwen3-8B); without that limit its outputs changed on Qwen3-VL-4B.</p>
+  <details><summary>Show the numbers as a table</summary><div class="scroll" id="speedtable"></div></details>
+  <h3 style="margin-top:28px">When it helps, and when it does not</h3>
+  <ul>
+    <li><strong>Where the gain comes from:</strong> the compressed cache fits more requests in memory. InvariKV is 1.59–1.68× faster than our own engine with an FP8 cache, which is reproducible too.</li>
+    <li><strong>Against CoRun-style serving,</strong> which starts a request only if its full length fits: 2.3–2.6× faster.</li>
+    <li><strong>What the rules cost:</strong> the three rules for the cache take 3% of the throughput.</li>
+    <li><strong>Requests that arrive one by one:</strong> at low rates vLLM’s fastest mode is faster. InvariKV overtakes it when memory runs short, between 1.16 and 1.69 requests per minute, and leads on every metric at 1.93. At 2.90 its slots are full, and the slowest first tokens take longer than vLLM’s.</li>
+    <li><strong>Rollouts for reinforcement learning:</strong> 1.24–1.28× vLLM’s fastest mode on batches of 512 long samples, and every log-probability can be recomputed bit for bit.</li>
+    <li><strong>Short chains:</strong> the cache saves little there, and vLLM’s fastest mode is faster.</li>
+    <li><strong>Limits:</strong> the number of slots is a setting and has to stay the same between runs. We have not tested models above 14B, GPUs other than the A100, or several GPUs per model.</li>
+  </ul>
+</section>
+
+<section id="quality" class="col">
+  <h2>Quality</h2>
+  <p>Accuracy stays within 1.1 points of a full cache in every setting, averaged over 4–7 seeds.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Setting</th><th class="n">Seeds</th><th class="n">InvariKV</th><th class="n">Full cache</th><th class="n">Difference</th></tr></thead>
+    <tbody>
+      <tr><td>Qwen3-VL-4B, AIME 2024/25</td><td class="n">7</td><td class="n">73.8</td><td class="n">74.5</td><td class="n">−0.7</td></tr>
+      <tr><td>Qwen3-VL-8B, AIME 2024/25</td><td class="n">4</td><td class="n">80.4</td><td class="n">80.8</td><td class="n">−0.4</td></tr>
+      <tr><td>Ministral-3-14B, AIME 2024/25</td><td class="n">7</td><td class="n">83.6</td><td class="n">84.3</td><td class="n">−0.7</td></tr>
+      <tr><td>Qwen3-VL-4B, AIME and HMMT 2026</td><td class="n">7</td><td class="n">57.4</td><td class="n">56.2</td><td class="n">+1.1</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Accuracy in %. The full cache is bf16 in vLLM, and FP8 for Ministral-3-14B, whose bf16 chains do not fit. Differences are computed before rounding.</p>
+</section>
+
+<section id="bibtex" class="col">
+  <div class="bib"><h2>BibTeX</h2><button id="copy" type="button">Copy</button></div>
+<pre id="bib">@misc{chen2026invarikv,
+  title={InvariKV: A Fast, Bit-Reproducible Inference System for Long Reasoning Chains},
+  author={Shankai Chen and Jun Ouyang and Zixiao Jin and Xin Dong and Siyu Zhu and Haisheng Fu and Jiachun Liao and Yang He and Jie Liang},
+  year={2026},
+  note={Preprint}
+}</pre>
+</section>
+
+<footer>InvariKV</footer>
+</main>
+<div id="tip" role="status"></div>
+<script>
+// Paste the links here; an empty one shows as "coming soon".
+const LINKS = { "Paper": "", "Code": "" };
+const $ = (id) => document.getElementById(id), tip = $("tip");
+for (const [name, url] of Object.entries(LINKS)) {
+  const a = document.createElement(url ? "a" : "span"); a.className = "btn" + (url ? "" : " off");
+  a.textContent = url ? name : name + " (coming soon)"; if (url) a.href = url; $("links").append(a);
+}
+const showTip = (html, x, y) => { tip.innerHTML = html; tip.style.opacity = 1; tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 12, x + 14)) + "px"; tip.style.top = Math.min(innerHeight - tip.offsetHeight - 8, y + 14) + "px"; }, hideTip = () => { tip.style.opacity = 0; };
+
+// The film: chapters. It plays by itself without sound while it is in view (never if the reader prefers reduced motion), until the reader turns the sound on.
+const vid = document.querySelector("video"), CH = [[7.5, "One question, two answers"], [23.2, "13 server loads"], [51, "Reason 1: the batch"], [82.5, "Reason 2: a pause"], [112.5, "Reason 3: tokens per step"], [151, "The same question in InvariKV"], [168.2, "Speed"]];
+const chips = CH.map(([t, s]) => { const b = document.createElement("button"); b.type = "button"; b.innerHTML = `<b>${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}</b>${s}`; b.onclick = () => { vid.currentTime = t; vid.play().catch(() => {}); }; $("chap").append(b); return b; });
+vid.ontimeupdate = () => chips.forEach((b, i) => b.classList.toggle("on", vid.currentTime >= CH[i][0] - 0.6 && (i === CH.length - 1 || vid.currentTime < CH[i + 1][0] - 0.6)));
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+  new IntersectionObserver(([e]) => { if (vid.muted) e.isIntersecting ? vid.play().catch(() => {}) : vid.pause(); }, { threshold: 0.4 }).observe(vid);
+const snd = $("sound"), label = snd.querySelector("span"), text = label.textContent; let heard = false;
+snd.onclick = () => { if (!vid.muted) return void (vid.muted = true); vid.muted = false; if (!vid.volume) vid.volume = 1; if (!heard) vid.currentTime = 0; heard = true; vid.play().catch(() => {}); };
+vid.onvolumechange = () => { vid.loop = vid.muted; snd.classList.toggle("on", !vid.muted); label.textContent = vid.muted ? text : "Turn sound off"; };
+
+// 60 questions at 13 server loads, seed 0; 1 = right. Requests per minute on two arrival traces, or all at once.
+const LOADS = ["0.48", "0.77", "0.97", "1.16", "1.16", "1.45", "1.45", "1.69", "1.69", "1.93", "1.93", "2.90", "all at once"];
+const VLLM = ["110011111111101111111011101111111111011011000111111111101010", "110001011111101111110011101110111111111011000111111111111010", "110011111111111111110011101010111111011011000111111111111010",
+  "110011111111101111110011101101111111011011000111101111111010", "110011111111101111110011101000111111100010000111111101001000", "110011011111101111111011101000111111111101000111101110111010", "110011111111101111111001101110111111010011000110101111011010",
+  "110001111111101111110011101111111111001011000110101111111010", "110011111111101111111011101110101111010001000111101111111000", "110011011111100111111011101110111111110001000110111110011010", "110011111111101111110011101011111111111010000110101111111010",
+  "100011111111101111110011101000111111011011000111101111111010", "110011111111101101111011111100111111011011000111101101111010"], OURS = "110011011111101111110011101000111111010011000111111111011010";
+{
+  const X0 = 92, PX = 15.2, PY = 13.5, W = 12.7, H = 10.8, right = (r) => [...r].filter((c) => c === "1").length, vary = [...OURS].map((_, j) => new Set(VLLM.map((r) => r[j])).size > 1);
+  let s = ""; const panel = (y0, name, rows, own) => {
+    s += `<text x="${X0}" y="${y0 - 11}" style="font-weight:600;font-size:14px;fill:var(${own ? "--good" : "--ink"})">${name}</text><text x="${X0 + 60 * PX + 32}" y="${y0 - 11}" text-anchor="middle" font-size="12">right</text>`;
+    rows.forEach((r, i) => { const y = y0 + i * PY; s += `<text x="${X0 - 10}" y="${y + 9.3}" text-anchor="end" font-size="11">${LOADS[i]}</text><text x="${X0 + 60 * PX + 32}" y="${y + 9.5}" text-anchor="middle" font-size="12" style="font-weight:600;fill:var(--ink)">${right(r)}</text>`;
+      for (let j = 0; j < 60; j++) { const ok = r[j] === "1", f = own ? (ok ? "var(--ours)" : "#dfe4ec") : ok ? (vary[j] ? "var(--fast)" : "#c3d1f4") : vary[j] ? "#fff" : "#dfe4ec"; s += `<rect data-c="${own ? 1 : 0},${i},${j}" x="${(X0 + j * PX).toFixed(1)}" y="${y}" width="${W}" height="${H}" rx="2.5" fill="${f}"${!own && !ok && vary[j] ? ' stroke="var(--fast)" stroke-width="1.3"' : ""}/>`; } });
+  };
+  panel(34, "vLLM, fastest mode", VLLM, false); panel(258, "InvariKV", VLLM.map(() => OURS), true);
+  $("grid").innerHTML = `<svg viewBox="0 0 1064 440" role="img" aria-label="Right and wrong answers of 60 questions at 13 server loads. vLLM’s fastest mode: ${VLLM.map(right).join(", ")} right. InvariKV: 41 right at every load."><text x="${X0 - 10}" y="23" text-anchor="end" font-size="11">requests/min</text>${s}<rect id="colmark" width="${PX}" height="404" y="31" fill="none" stroke="var(--q)" stroke-width="1.5" rx="3" opacity="0" pointer-events="none"/></svg>`;
+  const mark = $("colmark"), off = () => { mark.setAttribute("opacity", 0); hideTip(); };
+  $("grid").onpointermove = (e) => {
+    const c = e.target.dataset?.c; if (!c) return off(); const [own, i, j] = c.split(",").map(Number), n = VLLM.filter((r) => r[j] === "1").length; mark.setAttribute("x", X0 + j * PX - 1.2); mark.setAttribute("opacity", 1);
+    showTip(`<strong>AIME ${j < 30 ? 2024 : 2025}, question ${j % 30 + 1}</strong>${j === 49 ? " (the film’s)" : ""}<br>${own ? "InvariKV" : "vLLM, fastest mode"}, ${i < 12 ? LOADS[i] + " requests per minute" : "all 60 at once"}: ${(own ? OURS : VLLM[i])[j] === "1" ? "right" : "wrong"}<br>vLLM is right at ${n} of 13 loads, InvariKV at ${OURS[j] === "1" ? 13 : 0}`, e.clientX, e.clientY);
+  };
+  $("grid").onpointerleave = off;
+}
+
+// Paper, figure "End-to-end throughput". long26 in vLLM's fastest mode is the mean of two runs (602.6, 604.1).
+const D = [
+  ["Qwen3-VL-4B", "26 long AIME problems", 658.6, 603.35, 78.5], ["Qwen3-VL-4B", "AIME 2024/25, all 60", 806.9, 716.8, 75.4],
+  ["Qwen3-VL-4B", "AIME and HMMT 2026, 63", 853.8, 673.4, 81.9], ["Qwen3-VL-8B", "AIME 2024/25, all 60", 607.2, 562.4, 55.4],
+  ["Ministral-3-14B", "21 long AIME problems", 243.8, 184.8, 22.6], ["Qwen3-8B", "AIME 2024/25, short chains", 845.9, 881.7, 142.8]];
+const S = [["InvariKV", "--ours"], ["vLLM, fastest mode", "--fast"], ["vLLM, reproducible mode", "--repro"]], MAX = 900, x = (r) => (r < 2 ? r.toFixed(2) : r.toFixed(1)) + "×";
+let rows = "";
+for (const [m, set, ...val] of D) {
+  const el = document.createElement("div"), bars = document.createElement("div"); el.className = "grp"; el.innerHTML = `<div class="name">${m}<span>${set}</span></div>`;
+  val.forEach((t, i) => {
+    const b = document.createElement("div"); b.className = "bar"; b.tabIndex = 0;
+    b.innerHTML = `<b style="width:${t / MAX * 100}%;background:var(${S[i][1]})"></b><span><strong>${t.toFixed(1)}</strong>${i ? ` · InvariKV ${x(val[0] / t)}` : " tok/s"}</span>`;
+    b.setAttribute("aria-label", `${m}, ${set}, ${S[i][0]}: ${t.toFixed(1)} tokens per second`);
+    const show = (e) => { const r = b.getBoundingClientRect(); showTip(`<strong>${S[i][0]}</strong><br>${m}, ${set}<br>${t.toFixed(1)} tok/s`, e.clientX || r.left + 40, e.clientY || r.bottom); };
+    b.onmousemove = show; b.onfocus = show; b.onmouseleave = b.onblur = hideTip; bars.append(b);
+  });
+  el.append(bars); $("chart").append(el);
+  rows += `<tr><td>${m}, ${set}</td>${val.map((t) => `<td class="n">${t.toFixed(1)}</td>`).join("")}<td class="n">${x(val[0] / val[1])}</td><td class="n">${x(val[0] / val[2])}</td></tr>`;
+}
+$("speedtable").innerHTML = `<table><thead><tr><th>Setting</th><th class="n">InvariKV</th><th class="n">vLLM fastest</th><th class="n">vLLM reproducible</th><th class="n">over fastest</th><th class="n">over reproducible</th></tr></thead><tbody>${rows}</tbody></table>`;
+
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("bib").textContent); } catch { const r = document.createRange(); r.selectNodeContents($("bib")); getSelection().removeAllRanges(); getSelection().addRange(r); document.execCommand("copy"); }
+  $("copy").textContent = "Copied"; setTimeout(() => { $("copy").textContent = "Copy"; }, 1500);
+};
+</script>
+</body>
+</html>
